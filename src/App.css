@@ -37,6 +37,35 @@ body {
 .menu-container {
   text-align: center;
   z-index: 10;
+  position: relative; /* Ensure it sits above background geese */
+}
+
+/* Goose Background for Menu */
+.menu-goose-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.goose-float {
+  position: absolute;
+  font-size: 8rem;
+  opacity: 0.1; /* Subtle */
+}
+
+.g1 { top: 10%; left: -100px; animation: floatRight 15s linear infinite; }
+.g2 { bottom: 20%; right: -100px; animation: floatLeft 12s linear infinite; font-size: 10rem;}
+.g3 { top: 50%; left: -150px; animation: floatRight 20s linear infinite; animation-delay: 2s; font-size: 6rem; }
+
+@keyframes floatRight {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(120vw); }
+}
+@keyframes floatLeft {
+  0% { transform: translateX(200px) scaleX(-1); /* Flip for walking left */ }
+  100% { transform: translateX(-120vw) scaleX(-1); }
 }
 
 .menu-title {
@@ -46,6 +75,8 @@ body {
   text-transform: uppercase;
   border-bottom: 4px solid var(--ink-color);
   display: inline-block;
+  background: var(--bg-color); /* Hide geese behind text */
+  padding: 0 20px;
 }
 
 .menu-grid {
@@ -91,11 +122,36 @@ body {
   position: relative;
 }
 
+/* Goose Marquee (Top Row) */
+.goose-marquee {
+  width: 100%;
+  background: var(--ink-color);
+  color: var(--bg-color);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 5px 0;
+  border-bottom: 2px solid var(--ink-color);
+  height: 40px;
+}
+
+.goose-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 15s linear infinite;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+@keyframes marquee {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-100%, 0); }
+}
+
 .game-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 2rem;
+  padding: 1rem 2rem;
   background-color: var(--bg-color);
   border-bottom: var(--border-thick);
   z-index: 20;

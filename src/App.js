@@ -1,6 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
 
+// --- GOOSE HELPER COMPONENT ---
+// A scrolling marquee of geese for the top of games
+const GooseMarquee = () => (
+  <div className="goose-marquee">
+    <div className="goose-track">
+      🪿 HONK 🪿 HONK 🪿 HONK 🪿 HONK 🪿 HONK 🪿 HONK 🪿 HONK 🪿 HONK 🪿
+    </div>
+  </div>
+);
+
 // ==========================================
 // 1. NUMEROSITY COMPONENT
 // ==========================================
@@ -12,7 +22,7 @@ const NumerosityGame = ({ onBack }) => {
   const [target, setTarget] = useState(0);
   const [operation, setOperation] = useState('+');
   const [bubbles, setBubbles] = useState([]);
-  const [feedback, setFeedback] = useState(''); // 'correct', 'wrong'
+  const [feedback, setFeedback] = useState(''); 
   const [calcText, setCalcText] = useState('Select numbers...');
 
   const timerRef = useRef(null);
@@ -30,7 +40,6 @@ const NumerosityGame = ({ onBack }) => {
     let winningNums = [];
     let t = 0;
 
-    // Determine how many items needed (mostly 2, sometimes 3 for advanced add/mult)
     let numItems = 2;
     if ((op === '+' || op === '*') && level > 5 && Math.random() > 0.6) numItems = 3;
 
@@ -58,7 +67,6 @@ const NumerosityGame = ({ onBack }) => {
     }
     setTarget(t);
 
-    // Distractors (Max 6 bubbles per your request)
     let pool = [...winningNums];
     let safe = 0;
     while (pool.length < 6 && safe < 100) {
@@ -86,14 +94,12 @@ const NumerosityGame = ({ onBack }) => {
     return () => clearInterval(timerRef.current);
   }, [gameState]);
 
-  // Check Match Logic
   useEffect(() => {
     if (gameState !== 'playing') return;
     const sel = bubbles.filter(b => b.selected);
     const vals = sel.map(b => b.val);
     if (vals.length === 0) { setCalcText('Select numbers...'); return; }
 
-    // Calculate
     let res = 0;
     if (operation === '+') res = vals.reduce((a, b) => a + b, 0);
     else if (operation === '*') res = vals.reduce((a, b) => a * b, 1);
@@ -102,7 +108,6 @@ const NumerosityGame = ({ onBack }) => {
 
     setCalcText(`${vals.join(` ${operation} `)} = ${isNaN(res) ? '?' : res}`);
 
-    // Validate
     if (res === target) {
       if ((operation === '-' || operation === '/') && vals.length !== 2) return;
       setFeedback('correct');
@@ -129,6 +134,9 @@ const NumerosityGame = ({ onBack }) => {
 
   return (
     <div className="game-wrapper">
+      {/* GOOSE TOP ROW */}
+      <GooseMarquee />
+
       <div className="game-header">
         <button className="btn-back" onClick={onBack}>&larr; MENU</button>
         <div className="stat-box"><span className="label">Score</span><span className="value">{score}</span></div>
@@ -176,7 +184,6 @@ const ShapeDanceGame = ({ onBack }) => {
 
   // --- PHYSICS ENGINE ---
   const animate = useCallback(() => {
-    // Only animate if we are playing and physics data exists
     if (gameState !== 'playing') return;
 
     Object.keys(physicsRef.current).forEach(id => {
@@ -189,14 +196,13 @@ const ShapeDanceGame = ({ onBack }) => {
         p.y += p.vy;
         p.r += p.vr;
 
-        // We use window.innerWidth to ensure we don't fly off screen
+        // Bounce Logic
         const boundsX = window.innerWidth - 120;
-        const boundsY = (window.innerHeight * 0.8) - 120; // 80vh height approx
+        const boundsY = (window.innerHeight * 0.8) - 120; 
 
         if (p.x <= 0 || p.x >= boundsX) p.vx *= -1;
         if (p.y <= 0 || p.y >= boundsY) p.vy *= -1;
 
-        // Apply to DOM
         el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg)`;
       }
     });
@@ -207,10 +213,7 @@ const ShapeDanceGame = ({ onBack }) => {
   // --- GAME LOOP & TIMER ---
   useEffect(() => {
     if (gameState === 'playing') {
-      // Start the loop
       requestRef.current = requestAnimationFrame(animate);
-
-      // Start the timer
       const timer = setInterval(() => {
         setTimeLeft(t => {
           if (t <= 1) {
@@ -232,18 +235,15 @@ const ShapeDanceGame = ({ onBack }) => {
   const generateLevelData = useCallback((currentLevel) => {
     setSelectedIds([]);
 
-    // 1. Config
     const numTiles = Math.min(6 + currentLevel, 12);
     const shapes = ['circle', 'square', 'triangle'];
-    const colors = ['#1a1a1a', '#c0392b', '#4a6fa5']; // Black, Red, Blue
+    const colors = ['#1a1a1a', '#c0392b', '#4a6fa5']; 
 
-    // 2. Target Pattern
     const createPattern = () => Array(9).fill(null).map(() =>
       Math.random() > 0.4 ? { s: shapes[Math.floor(Math.random() * 3)], c: colors[Math.floor(Math.random() * 3)] } : null
     );
     const targetPat = createPattern();
 
-    // 3. Builders
     const newTiles = [];
     const newPhysics = {};
     const boundsX = window.innerWidth - 150;
@@ -261,17 +261,14 @@ const ShapeDanceGame = ({ onBack }) => {
       };
     };
 
-    // 4. Create Match Pair
     addTile('t1', targetPat, 'match');
     addTile('t2', targetPat, 'match');
 
-    // 5. Create Distractors
     for (let i = 0; i < numTiles - 2; i++) {
       let distPat = JSON.parse(JSON.stringify(targetPat));
       let changed = false;
       let safety = 0;
 
-      // Mutate at least one slot
       while (!changed && safety < 50) {
         safety++;
         const idx = Math.floor(Math.random() * 9);
@@ -286,7 +283,6 @@ const ShapeDanceGame = ({ onBack }) => {
       addTile(`d${i}`, distPat, 'dist');
     }
 
-    // 6. Update State & Refs
     physicsRef.current = newPhysics;
     setTiles(newTiles);
   }, []); 
@@ -296,8 +292,6 @@ const ShapeDanceGame = ({ onBack }) => {
     setScore(0);
     setLevel(1);
     setTimeLeft(180);
-
-    // Generate data BEFORE switching view to ensure tiles exist
     generateLevelData(1);
     setGameState('playing');
   };
@@ -322,11 +316,9 @@ const ShapeDanceGame = ({ onBack }) => {
       const t2 = tiles.find(t => t.id === newSel[1]);
 
       if (t1.type === 'match' && t2.type === 'match') {
-        // Correct
         setScore(s => s + 100 * level);
         setTimeout(() => handleNextLevel(), 200);
       } else {
-        // Wrong
         setScore(s => Math.max(0, s - 50));
         setTimeout(() => setSelectedIds([]), 500);
       }
@@ -335,6 +327,9 @@ const ShapeDanceGame = ({ onBack }) => {
 
   return (
     <div className="game-wrapper" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      
+      {/* GOOSE TOP ROW */}
+      <GooseMarquee />
 
       <div className="game-header">
         <button className="btn-back" onClick={onBack}>&larr; MENU</button>
@@ -356,7 +351,6 @@ const ShapeDanceGame = ({ onBack }) => {
             ref={el => (tileRefs.current[tile.id] = el)}
             className={`tile ${selectedIds.includes(tile.id) ? 'selected' : ''}`}
             onClick={() => handleTileClick(tile.id)}
-            // CRITICAL FIX: Ensure tiles have initial position
             style={{
               position: 'absolute',
               top: 0,
@@ -408,8 +402,15 @@ function App() {
 
   return (
     <div className="app-container">
+      {/* GOOSE BACKGROUND FOR MENU */}
+      <div className="menu-goose-bg">
+        <div className="goose-float g1">🪿</div>
+        <div className="goose-float g2">🪿</div>
+        <div className="goose-float g3">🪿</div>
+      </div>
+
       <div className="menu-container">
-        <div className="menu-title">Assessment<br />Prep</div>
+        <div className="menu-title">GOOSE<br />GAME</div>
         <div className="menu-grid">
           <div className="menu-card" onClick={() => setView('numerosity')}>
             <div className="menu-icon">∑</div>
