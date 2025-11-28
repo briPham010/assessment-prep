@@ -336,7 +336,6 @@ const ShapeDanceGame = ({ onBack }) => {
   return (
     <div className="game-wrapper" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
 
-      {/* Header */}
       <div className="game-header">
         <button className="btn-back" onClick={onBack}>&larr; MENU</button>
         <div className="stat-box"><span className="label">Score</span><span className="value">{score}</span></div>
